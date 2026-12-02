@@ -1,0 +1,269 @@
+@import "../../styles/variable.less";
+
+// ─── Card container ────────────────────────────────────────────────────────────
+.card-table-budget {
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #ebebeb;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0px 2px 16px rgba(0, 0, 0, 0.06), 0px 1px 4px rgba(0, 0, 0, 0.03);
+
+  // ─── Header row: title (left) + stats (right) ────────────────────────────
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px 12px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  &__title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1f1f1f;
+    line-height: 1.4;
+  }
+
+  &__stats {
+    font-size: 12px;
+    color: #8c8c8c;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  // ─── Optional filter bar ──────────────────────────────────────────────────
+  &__filters {
+    padding: 10px 20px 6px;
+    border-bottom: 1px solid #f5f5f5;
+  }
+
+  // ─── Table ────────────────────────────────────────────────────────────────
+  .table-line {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+    .ant-table-wrapper,
+    .ant-spin-nested-loading,
+    .ant-spin-container,
+    .ant-table,
+    .ant-table-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      flex: 1 1 auto;
+
+      // .ant-table-content {
+      //   height: 100%;
+      //   overflow: auto !important;
+      // }
+    }
+  }
+
+  // Table head: uppercase, small, gray, sticky
+  .ant-table-thead {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+
+    >tr>th {
+      background: linear-gradient(180deg, #fffdfc 0%, #EDE9E3 100%) !important;
+      color: #6E6A64;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      padding: 8px !important;
+      white-space: nowrap;
+      text-transform: uppercase;
+
+      &::before {
+        width: 0 !important;
+      }
+    }
+  }
+
+  // Table body rows
+  .ant-table-tbody {
+    >tr {
+      transition: background 0.15s;
+
+      &:hover>td {
+        background: #f8faff !important;
+      }
+
+      >td {
+        font-size: 13px;
+        color: #1f1f1f;
+        border-bottom: 1px solid #f5f5f5 !important;
+        border-right: none !important;
+        vertical-align: middle;
+        padding: 8px 8px;
+      }
+
+      // Last row no bottom border
+      &:last-child>td {
+        border-bottom: none !important;
+      }
+    }
+
+    // Expanded row
+    .ant-table-expanded-row>.ant-table-cell {
+      padding: 0 !important;
+    }
+  }
+
+  .ant-table-container {
+    border-radius: 0 !important;
+  }
+
+  // ─── Pagination ───────────────────────────────────────────────────────────
+  .action-line {
+    padding: 10px 16px;
+    border-top: 1px solid #f0f0f0;
+    // display: flex;
+    // justify-content: flex-end;
+  }
+}
+
+
+
+// ─── Keep old card-table for backward compat (other non-budget tables) ─────────
+.card-table {
+  background-color: #ffffff;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid @border-color;
+  max-height: 100%;
+
+  .action-line {
+    padding: 8px;
+  }
+
+  .table-line {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+
+    .ant-table-wrapper,
+    .ant-spin-nested-loading,
+    .ant-spin-container,
+    .ant-table,
+    .ant-table-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      flex: 1 1 auto;
+
+      .ant-table-content {
+        height: 100%;
+        overflow: auto !important;
+      }
+    }
+
+    .ant-table-content {
+      .ant-table-thead {
+        border-top: 1px solid @border-color;
+        position: sticky;
+        top: 0;
+        z-index: 3;
+      }
+    }
+  }
+
+  .custom-table {
+    .ant-table {
+      font-size: 12px !important;
+
+      .ant-table-column-sorter {
+        flex: 0;
+      }
+
+      .ant-table-thead>tr>th {
+        background-color: #f7f7f7;
+        font-weight: 700;
+      }
+
+      .ant-table-thead>tr>th,
+      .ant-table-tbody>tr:not([aria-hidden="true"])>td {
+        padding: 6px !important;
+      }
+
+      .ant-table-thead>tr>th::before {
+        width: 0px !important;
+      }
+    }
+  }
+
+  .ant-table-container {
+    border-radius: 0 !important;
+  }
+
+  .ant-table-thead {
+    vertical-align: middle !important;
+    border-bottom: 1px solid #f0f1f3 !important;
+    color: #2c3e50;
+
+    .ant-table-cell {
+      background-color: #ffffff !important;
+      border-right: none !important;
+    }
+  }
+
+  .ant-table-tbody {
+    .ant-table-cell {
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+      border-right: 1px solid #f0f0f0b2;
+    }
+
+    .ant-table-expanded-row>.ant-table-cell {
+      padding: 0px !important;
+      padding-bottom: 2px !important;
+    }
+  }
+
+  .link-text-table {
+    display: flex;
+    gap: 6px;
+    color: #2f80ed !important;
+  }
+
+  .color-text {
+    color: #1c2121 !important;
+  }
+
+  .action-column {
+    display: flex;
+    padding-right: 1.5rem;
+
+    .data-area {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .custom-icon-more-action-row {
+      opacity: 0;
+      transition: opacity 0.2s ease-in-out;
+      position: absolute;
+      padding: 2px;
+      right: 4px;
+      font-size: 16px;
+    }
+  }
+
+  .ant-table-row:hover .custom-icon-more-action-row,
+  .action-column:focus-within .custom-icon-more-action-row {
+    opacity: 1 !important;
+  }
+}

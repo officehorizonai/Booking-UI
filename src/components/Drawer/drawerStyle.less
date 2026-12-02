@@ -1,0 +1,48 @@
+.custom-drawer {
+    .ant-drawer-content-wrapper {
+        position: fixed;
+    }
+
+    .ant-drawer-content {
+        background-color: transparent;
+
+        .ant-drawer-header {
+            background-color: white;
+            padding: 10px 20px;
+
+            @media (max-width: 768px) {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: flex-end;
+                padding: 10px 10px;
+
+                .ant-drawer-header-title {
+                    min-width: max-content;
+                }
+
+            }
+        }
+
+        .ant-drawer-body {
+            background-color: @layout-bg-color;
+
+            @media (max-width: 768px) {
+                background-color: white;
+            }
+
+            padding: 0 2px;
+
+            .ant-tabs-nav {
+                background-color: white;
+                margin: 0 0 1rem 0;
+            }
+
+            .ant-tabs-content-holder {
+                overflow: scroll;
+                padding: 4px 8px;
+            }
+        }
+    }
+
+}

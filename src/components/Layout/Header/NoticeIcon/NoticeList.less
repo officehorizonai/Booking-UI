@@ -1,0 +1,135 @@
+@import "../../../../styles/variable";
+
+.list {
+  max-height: 400px;
+  overflow: auto;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  .item {
+    padding-right: 24px;
+    padding-left: 24px;
+    overflow: hidden;
+    cursor: pointer;
+    font-size: 2em;
+    font-weight: bold;
+    transition: all 0.3s;
+
+    .meta {
+      width: 100%;
+      align-items: center;
+    }
+
+    .notification-icon {
+      width: 40px;
+      height: 40px;
+      background: white;
+      border: 1px solid @primary-color;
+      border-radius: 50%;
+      color: @primary-color;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 22px;
+    }
+
+    .avatar {
+      margin-top: 4px;
+      background: #fff;
+    }
+
+    .iconElement {
+      font-size: 32px;
+    }
+
+    &.read {
+      opacity: 0.4;
+    }
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:hover {
+      color: @primary-color;
+    }
+
+    .title {
+      margin-bottom: 8px;
+      font-weight: normal;
+    }
+
+    .description {
+      font-size: 12px;
+      // line-height: @line-height-base;
+    }
+
+    .datetime {
+      margin-top: 4px;
+      font-size: 12px;
+      // line-height: @line-height-base;
+    }
+
+    .extra {
+      float: right;
+      margin-top: -1.5px;
+      margin-right: 0;
+      color: #fff;
+      font-weight: normal;
+    }
+  }
+
+  .loadMore {
+    padding: 8px 0;
+    color: black;
+    text-align: center;
+    cursor: pointer;
+
+    &.loadedAll {
+      color: rgba(0, 0, 0, 0.25);
+      cursor: unset;
+    }
+  }
+}
+
+.notFound {
+  padding: 73px 0 88px;
+  color: #fff;
+  text-align: center;
+
+  img {
+    display: inline-block;
+    height: 76px;
+    margin-bottom: 16px;
+  }
+}
+
+.bottomBar {
+  height: 36px;
+  color: @text-color;
+  line-height: 46px;
+  text-align: center;
+  // border-top: 1px solid @border-color-split;
+  // border-radius: 0 0 @border-radius-base @border-radius-base;
+  transition: all 0.3s;
+  display: flex;
+
+  div {
+    display: inline-block;
+    width: 50%;
+    cursor: pointer;
+    transition: all 0.3s;
+    user-select: none;
+    overflow: hidden;
+
+    &:only-child {
+      width: 100%;
+    }
+
+    // &:not(:only-child):last-child {
+    //   border-left: 1px solid @border-color-split;
+    // }
+  }
+}

@@ -1,0 +1,648 @@
+.booking-policy-section {
+    margin-top: 16px;
+    // background: #ffffff;
+    // border: 1px solid #f0f0f0;
+    // border-radius: 8px;
+    // padding: 16px;
+    // box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+
+    .booking-policy-section-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #b32424;
+    }
+}
+
+.promotion-row-checked {
+    td {
+        background-color: #ffe9e6 !important;
+    }
+
+    &:hover td {
+        background-color: #ffc8ba !important;
+    }
+}
+
+.dnd-table {
+    .dnd-col-hilight {
+        border: 1px solid @border-color;
+        background-color: @layout-bg-color;
+        padding: 4px 8px;
+    }
+}
+
+.unit-value-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 1px solid #f0f0f0;
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+
+    .unit-value-card-left {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .unit-value-card-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #262626;
+    }
+
+    .unit-value-card-sub {
+        font-size: 12px;
+        color: #8c8c8c;
+    }
+
+    .unit-value-card-amount {
+        font-size: 16px;
+        font-weight: 700;
+        color: #b32424;
+        white-space: nowrap;
+    }
+}
+
+.promotion-summary-card {
+    border: 1px solid #f0f0f0;
+    border-radius: 6px;
+    overflow: hidden;
+
+    .promotion-summary-row {
+        display: flex;
+        flex-direction: column;
+        padding: 10px 14px;
+        border-bottom: 1px solid #f0f0f0;
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        &.total {
+            background: #fafafa;
+        }
+
+        .promotion-summary-label {
+            font-size: 12px;
+            color: #595959;
+            margin-bottom: 4px;
+        }
+
+        .promotion-summary-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #b32424;
+
+            &.total {
+                font-size: 18px;
+                font-weight: 700;
+            }
+        }
+    }
+}
+
+.quote-summary-card {
+    background: #ffffff;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+    width: 100%;
+
+    .quote-summary-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #b32424;
+        margin-bottom: 10px;
+        line-height: 1.3;
+    }
+
+    .quote-summary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px 8px;
+        box-sizing: border-box;
+
+        .quote-summary-field {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+
+            .quote-summary-label {
+                font-size: 11px;
+                color: #595959;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                line-height: 1.4;
+
+                .label-sub-gray {
+                    font-size: 10px;
+                    color: #8c8c8c;
+                }
+
+                .label-sub-red {
+                    font-size: 10px;
+                    color: #cf1322;
+                }
+            }
+
+            .quote-summary-box {
+                background: #f8f9fa;
+                border: 1px solid #d9d9d9;
+                border-radius: 6px;
+                padding: 0 8px;
+                text-align: right;
+                font-size: 12px;
+                font-weight: 600;
+                color: #262626;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                height: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: flex-end;
+
+                &.highlight-red {
+                    color: #cf1322;
+                    font-weight: 700;
+                }
+            }
+        }
+    }
+}
+
+// ── Voucher check modal  ────────────────────────────────
+
+.voucher-check-modal {
+    .ant-modal-content {
+        overflow: hidden;
+        padding: 0 !important;
+    }
+
+    .ant-modal-header {
+        padding: 12px;
+        background: linear-gradient(94deg, #b8373e 0%, #95272d 55%, #7a1f24 100%);
+        border-bottom: none;
+        margin-bottom: 0;
+
+        .ant-modal-title {
+            color: white;
+
+        }
+
+    }
+
+    .ant-modal-body {
+        padding: 12px;
+        background: #f5f4f2;
+    }
+
+
+    .ant-modal-close {
+        color: #fff;
+        top: 10px;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+    }
+
+    // Lỗi chủ voucher theo từng khách
+    .voucher-owner-alert {
+        margin-top: 12px;
+
+        ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        li + li {
+            margin-top: 4px;
+        }
+    }
+}
+
+// ── Quote preview modal shell ────────────────────────────────
+.quote-preview-modal {
+    .ant-modal-content {
+        overflow: hidden;
+        padding: 0 !important;
+    }
+
+    // Red gradient header
+    .ant-modal-header {
+        padding: 0;
+        background: linear-gradient(94deg, #b8373e 0%, #95272d 55%, #7a1f24 100%);
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .ant-modal-close {
+        color: #fff;
+        top: 10px;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+    }
+
+    .ant-modal-body {
+        padding: 0;
+        background: #f5f4f2;
+    }
+
+    .ant-modal-footer {
+        padding: 10px 16px;
+        border-top: 1px solid #f0f0f0;
+        margin-top: 0;
+    }
+}
+
+// ── Modal title bar ──────────────────────────────────────────
+.qpm-title-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 8px;
+
+    .qpm-title-text {
+        font-size: 14px;
+        font-weight: 600;
+        color: #fff;
+        line-height: 1.3;
+    }
+
+    .qpm-title-sub {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.75);
+    }
+}
+
+// ── Footer ───────────────────────────────────────────────────
+.qpm-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .qpm-footer-price {
+        font-size: 13px;
+        color: #595959;
+
+        strong {
+            font-size: 15px;
+            color: #961212;
+        }
+    }
+
+    .qpm-footer-actions {
+        display: flex;
+        gap: 8px;
+    }
+}
+
+// ── Preview wrapper (grey background) ───────────────────────
+.qpm-preview-wrap {
+    padding: 12px 16px 16px;
+}
+
+// ── Preview card ─────────────────────────────────────────────
+.qpm-preview-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+
+    .qpm-preview-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f5f4f2;
+        border-bottom: 1px solid #e0ddd8;
+        padding: 8px 14px;
+
+        .qpm-preview-card-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #595959;
+        }
+
+        .qpm-preview-card-auto {
+            font-size: 11px;
+            color: #8c8c8c;
+            font-style: italic;
+        }
+    }
+
+    .qpm-preview-card-body {
+        background: #fff;
+        overflow-y: auto;
+        max-height: 70vh;
+    }
+}
+
+// ── White "page" ─────────────────────────────────────────────
+.qpm-page {
+    background: #fff;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    padding: 28px 32px 24px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 13px;
+    color: #1a1a1a;
+
+    // ── Header ───────────────────────────────────────────────
+    .qpp-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 16px;
+    }
+
+    .qpp-logo {
+        height: 80px;
+        object-fit: contain;
+        margin-bottom: 10px;
+    }
+
+    .qpp-main-title {
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #961212;
+        letter-spacing: 0.4px;
+        line-height: 1.4;
+    }
+
+    .qpp-project-name {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #1a1a1a;
+        margin-top: 2px;
+    }
+
+    .qpp-doc-note {
+        font-size: 11px;
+        color: #8c8c8c;
+        font-style: italic;
+        margin-top: 3px;
+    }
+
+    // ── Meta table ────────────────────────────────────────────
+    .qpp-meta-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 10px;
+        font-size: 13px;
+
+        td {
+            padding: 3px 0;
+            vertical-align: top;
+        }
+
+        .qpp-meta-label {
+            font-weight: 600;
+            width: 320px;
+            color: #9B9690;
+            white-space: nowrap;
+        }
+
+        .qpp-meta-value {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+    }
+
+    // ── Intro ─────────────────────────────────────────────────
+    .qpp-intro {
+        font-size: 12px;
+        color: #3d3d3d;
+        line-height: 1.6;
+        margin-bottom: 4px;
+    }
+
+    // ── Section title ─────────────────────────────────────────
+    .qpp-section-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #961212;
+        text-transform: uppercase;
+        border-bottom: 1.5px solid #961212;
+        padding-bottom: 3px;
+        margin: 12px 0 8px;
+    }
+
+    // ── Product table ─────────────────────────────────────────
+    .qpp-product-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        margin-bottom: 4px;
+
+        th {
+            font-weight: 600;
+            // padding: 5px 8px;
+            text-align: left;
+            font-size: 11px;
+            color: #9B9690;
+        }
+
+        td {
+            font-weight: 700;
+        }
+    }
+
+    .qpp-price-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        // font-style: italic;
+        color: #595959;
+        padding: 4px 0;
+        border-top: 1px solid #f0f0f0;
+        margin-bottom: 2px;
+
+        .qpp-price-value {
+            font-style: normal;
+            font-weight: 700;
+            font-size: 14px;
+            color: #1a1a1a;
+            white-space: nowrap;
+        }
+    }
+
+    // ── Promo table ───────────────────────────────────────────
+    .qpp-promo-table {
+        width: 100%;
+        border-collapse: collapse;
+
+        tr {
+            border-bottom: 1px dashed #8f8f8f;
+
+            &:last-child {
+                border-bottom: none;
+            }
+        }
+
+
+        .qpp-promo-name {
+            padding: 4px 0;
+            font-size: 12px;
+            color: #4A4641;
+        }
+
+        .qpp-promo-val {
+            padding: 4px 0 4px 8px;
+            text-align: right;
+            white-space: nowrap;
+            font-size: 12px;
+        }
+    }
+
+    .qpp-val-discount {
+        color: #cf1322;
+        font-weight: 600;
+    }
+
+    .qpp-val-apply {
+        color: #389e0d;
+        font-style: italic;
+    }
+
+    // ── Total bar ─────────────────────────────────────────────
+    .qpp-total-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-radius: 6px;
+        background: linear-gradient(92.68deg, #7A2226 0%, #95272D 55%, #B8373E 100%);
+        color: #fff;
+        padding: 6px 12px;
+        margin: 8px 0 4px;
+        font-size: 13px;
+        font-weight: 700;
+
+        .qpp-total-val {
+            font-size: 17px;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+    }
+
+    // ── Schedule table ────────────────────────────────────────
+    .qpp-schedule-table {
+        margin-top: 2px;
+
+        .ant-table-thead>tr>th {
+            background: #f5f5f5;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 5px 6px;
+            color: #6E6A64;
+            text-transform: uppercase;
+        }
+
+        .ant-table-tbody>tr>td {
+            font-size: 11px;
+            padding: 4px 6px;
+        }
+
+        .qpp-summary-cell {
+            font-weight: 700;
+            font-size: 12px;
+            padding: 5px 6px;
+            background: #f2f2f2;
+        }
+    }
+
+    // ── Note section ─────────────────────────────────────────
+    .qpp-note-section {
+        margin-top: 14px;
+
+        .qpp-note-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .qpp-note-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 11px;
+            color: #3d3d3d;
+            line-height: 1.7;
+
+            li::before {
+                content: "– ";
+            }
+        }
+    }
+
+    // ── Closing ───────────────────────────────────────────────
+    .qpp-closing {
+        font-size: 12px;
+        color: #3d3d3d;
+        margin-top: 10px;
+        line-height: 1.6;
+    }
+
+    .qpp-regards {
+        font-size: 12px;
+        color: #3d3d3d;
+        font-style: italic;
+    }
+
+
+}
+
+// ── Print overrides ──────────────────────────────────────────
+@media print {
+    .qpm-page {
+        box-shadow: none;
+        font-size: 12px;
+
+        .qpp-main-title {
+            font-size: 13px;
+        }
+
+        .qpp-schedule-table {
+
+            // Ngăn browser lặp thead/tfoot khi table bị cắt trang
+            .ant-table-header {
+                display: none !important;
+            }
+
+            .ant-table-body {
+                overflow: visible !important;
+            }
+
+            .ant-table-thead {
+                display: table-row-group !important;
+            }
+
+            .ant-table-summary {
+                display: table-row-group !important;
+            }
+
+            .ant-table-thead>tr>th,
+            .ant-table-tbody>tr>td,
+            .qpp-summary-cell {
+                font-size: 10px;
+                padding: 3px 5px;
+            }
+        }
+    }
+}

@@ -1,0 +1,41 @@
+@import "../../styles/variable.less";
+
+
+.ovv-card {
+    background-color: white;
+    border-radius: 6px;
+    padding: 1.2rem;
+    margin: 0 !important;
+    box-shadow: 0 2px 8px @box-shadow-color;
+
+    .card-item {
+
+        .number {
+            font-size: 24px;
+        }
+
+        .icon {
+            display: flex;
+            justify-items: center;
+            justify-content: center;
+            font-size: 26px;
+            width: 42px;
+            height: 42px;
+            padding: 8px;
+            background-color: #EEEDF0;
+            border-radius: 6px;
+        }
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            right: 0; // Nếu muốn border ở giữa nhưng bên phải
+            width: 2px; // Độ dày border
+            height: 100%; // Điều chỉnh chiều dài border
+            background-color: @border-color;
+        }
+    }
+
+}

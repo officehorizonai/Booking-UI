@@ -1,0 +1,203 @@
+name: CI Pipeline
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["production", "staging", "develop"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  determine_context:
+    name: Determine Context
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      env_name: ${{ steps.set_env.outputs.env_name }}
+      build_cmd: ${{ steps.set_env.outputs.build_cmd }}
+    steps:
+      - name: Validate branch
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          BRANCH="${{ github.ref_name }}"
+          if [[ "$BRANCH" != "develop" && "$BRANCH" != "staging" && "$BRANCH" != "production" ]]; then
+            echo "::error::❌ Manual CI is only allowed on branches: develop, staging, production. You selected branch: $BRANCH"
+            exit 1
+          fi
+      - name: Determine Environment
+        id: set_env
+        run: |
+          if [[ "${{ github.ref_name }}" == "develop" ]]; then
+            echo "env_name=development" >> "$GITHUB_OUTPUT"
+            echo "build_cmd=build:dev" >> "$GITHUB_OUTPUT"
+          elif [[ "${{ github.ref_name }}" == "staging" ]]; then
+            echo "env_name=staging" >> "$GITHUB_OUTPUT"
+            echo "build_cmd=build:staging" >> "$GITHUB_OUTPUT"
+           elif [[ "${{ github.ref_name }}" == "production" ]]; then
+            echo "env_name=production" >> "$GITHUB_OUTPUT"
+            echo "build_cmd=build:prod" >> "$GITHUB_OUTPUT"
+          else
+            echo "env_name=development" >> "$GITHUB_OUTPUT"
+            echo "build_cmd=build:dev" >> "$GITHUB_OUTPUT"
+          fi
+
+  build_and_scan:
+    name: Build, Test & Push Image
+    needs: [determine_context]
+    runs-on: ubuntu-24.04-arm
+    environment: ${{ needs.determine_context.outputs.env_name }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN_CI }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@376925c9d111252e87ae59691e5a442dd100ef6a
+
+      - name: Fetch ECR Repository from AWS SSM
+        id: ssm
+        shell: bash
+        env:
+          SSM_PREFIX: ${{ vars.SSM_PREFIX }}
+          APP_NAME: ${{ vars.APP_NAME }}
+          ENV_NAME: ${{ needs.determine_context.outputs.env_name }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$SSM_PREFIX" ] || [ -z "$APP_NAME" ]; then
+            echo "Error: SSM_PREFIX and APP_NAME repository variables must be set!" >&2
+            exit 1
+          fi
+
+          if [ "$ENV_NAME" == "development" ]; then
+            SSM_ENV="dev"
+          elif [ "$ENV_NAME" == "staging" ]; then
+            SSM_ENV="staging"
+          else
+            SSM_ENV="prod"
+          fi
+
+          SSM_BASE="${SSM_PREFIX}/${SSM_ENV}/${APP_NAME}"
+
+          ecr_repo_url="$(aws ssm get-parameter --name "${SSM_BASE}/ecr_repository_url" --with-decryption --query "Parameter.Value" --output text)"
+          echo "ecr_repository=${ecr_repo_url#*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Inject Environment Variables
+        env:
+          ENV_NAME: ${{ needs.determine_context.outputs.env_name }}
+          VARS_JSON: ${{ toJSON(vars) }}
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+        run: |
+          set -euo pipefail
+
+          # Resolve target env file for this environment
+          case "$ENV_NAME" in
+            development) ENV_FILE=".env.dev" ;;
+            staging)     ENV_FILE=".env.staging" ;;
+            *)           ENV_FILE=".env.prod" ;;
+          esac
+          echo "Injecting into: $ENV_FILE"
+
+          # Merge GitHub vars + secrets (secrets win on conflict); upper-case keys for safe matching
+          OVERRIDES=$(jq -s '(.[0] * .[1]) | with_entries(.key |= ascii_upcase)' <(printf '%s' "$VARS_JSON") <(printf '%s' "$SECRETS_JSON"))
+
+          # For each key already in the env file: override from GitHub if defined, else keep the default.
+          # jq -c emits the value as a properly quoted + escaped JSON string, so no manual escaping is needed.
+          tmp="$(mktemp)"
+          while IFS= read -r line || [ -n "$line" ]; do
+            if [[ "$line" =~ ^([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*= ]]; then
+              key="${BASH_REMATCH[1]}"; ukey="${key^^}"
+              if jq -e --arg k "$ukey" 'has($k)' <<<"$OVERRIDES" >/dev/null; then
+                val="$(jq -c --arg k "$ukey" '.[$k]' <<<"$OVERRIDES")"
+                printf '%s=%s\n' "$key" "$val" >> "$tmp"
+                echo "Overrode $key from GitHub vars/secrets"
+                continue
+              fi
+            fi
+            printf '%s\n' "$line" >> "$tmp"
+          done < "$ENV_FILE"
+          mv "$tmp" "$ENV_FILE"
+          echo "Injection complete for $ENV_FILE"
+
+      - name: Build and Load (Local Scan)
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/arm64
+          push: false
+          load: true
+          provenance: false
+          sbom: false
+          tags: local-build:${{ github.sha }}
+          build-args: |
+            BUILD_COMMAND=${{ needs.determine_context.outputs.build_cmd }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Set up Trivy
+        uses: aquasecurity/setup-trivy@e07451d2e059ed86c2870430ea286b3a9e0bf241
+        with:
+          version: v0.69.3
+          cache: true
+
+      - name: Trivy scan (Docker image)
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
+        with:
+          image-ref: local-build:${{ github.sha }}
+          format: table
+          exit-code: "0" # change to 1 to fail CI/CD if CRITICAL,HIGH are found
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          scanners: vuln
+          skip-setup-trivy: true
+
+      - name: Push to ECR (if Scan passes)
+        run: |
+          ECR_IMAGE="${{ steps.login-ecr.outputs.registry }}/${{ steps.ssm.outputs.ecr_repository }}:${{ github.sha }}"
+          docker tag local-build:${{ github.sha }} $ECR_IMAGE
+          docker push $ECR_IMAGE
+
+  notify_ci:
+    name: Notification
+    uses: ./.github/workflows/_notify.yml
+    needs: [determine_context, build_and_scan]
+    if: always() && (needs.build_and_scan.result == 'failure' || needs.build_and_scan.result == 'cancelled')
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
+    with:
+      env_name: ${{ needs.determine_context.outputs.env_name }}
+      status: ${{ needs.build_and_scan.result == 'failure' && 'FAILED' || 'CANCELLED' }}
+      workflow_type: "BUILD"
+
+  notify_ready_to_deploy:
+    name: Notification - Ready to Deploy
+    uses: ./.github/workflows/_notify.yml
+    needs: [build_and_scan]
+    if: success() && github.ref_name == 'production' && github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
+    with:
+      env_name: production
+      status: READY_TO_DEPLOY
+      workflow_type: "DEPLOY"

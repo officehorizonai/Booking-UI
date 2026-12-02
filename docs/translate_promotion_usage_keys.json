@@ -1,0 +1,326 @@
+[
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTIONS_TAB_USAGE",
+    "value": "Danh sách sử dụng CTKM"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTIONS_TAB_USAGE",
+    "value": "Promotion usage"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_OVERVIEW",
+    "value": "Thông tin chung"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_OVERVIEW",
+    "value": "Overview"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_TOTAL_BUDGET",
+    "value": "Tổng ngân sách"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_TOTAL_BUDGET",
+    "value": "Total budget"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_REMAINING_BUDGET",
+    "value": "Ngân sách còn lại"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_REMAINING_BUDGET",
+    "value": "Remaining budget"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_OF_TOTAL_BUDGET",
+    "value": "tổng ngân sách"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_OF_TOTAL_BUDGET",
+    "value": "of total budget"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_QUOTA",
+    "value": "Số suất"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_QUOTA",
+    "value": "Quota"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_USED_QUOTA",
+    "value": "Đã sử dụng"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_USED_QUOTA",
+    "value": "Used"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_REMAINING_QUOTA",
+    "value": "Còn lại"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_REMAINING_QUOTA",
+    "value": "Remaining"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_RESERVE",
+    "value": "Reserved"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_RESERVE",
+    "value": "Reserved"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_RELEASE",
+    "value": "Released"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_RELEASE",
+    "value": "Released"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_CONSUME",
+    "value": "Consumed"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_CONSUME",
+    "value": "Consumed"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_REVERSE",
+    "value": "Reversed"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_REVERSE",
+    "value": "Reversed"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_NET_RESERVE",
+    "value": "Net Reserved"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_NET_RESERVE",
+    "value": "Net Reserved"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_NET_CONSUME",
+    "value": "Net Consumed"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_NET_CONSUME",
+    "value": "Net Consumed"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_LIST",
+    "value": "Danh sách sử dụng"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_LIST",
+    "value": "Usage list"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_SEARCH_UNIT",
+    "value": "Tìm theo mã căn"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_SEARCH_UNIT",
+    "value": "Search by unit code"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_UNIT_CODE",
+    "value": "Mã căn"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_UNIT_CODE",
+    "value": "Unit code"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_AMOUNT",
+    "value": "Số tiền"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_AMOUNT",
+    "value": "Amount"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_SOURCE_TYPE",
+    "value": "Loại"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_SOURCE_TYPE",
+    "value": "Type"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_SOURCE_BOOKING",
+    "value": "Booking"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_SOURCE_BOOKING",
+    "value": "Booking"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_SOURCE_CONTRACT",
+    "value": "Hợp đồng"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_SOURCE_CONTRACT",
+    "value": "Contract"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_STATUS",
+    "value": "Trạng thái"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_STATUS",
+    "value": "Status"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_VERSION",
+    "value": "Phiên bản"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_VERSION",
+    "value": "Version"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_VERSION_TOOLTIP",
+    "value": "Số lượt BK/LS/CRM gọi về budget"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_VERSION_TOOLTIP",
+    "value": "Number of BK/LS/CRM calls to budget"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_LAST_CALL_TIME",
+    "value": "Thời gian"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_LAST_CALL_TIME",
+    "value": "Time"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_LAST_CALL_TIME_TOOLTIP",
+    "value": "Thời gian tại lượt gọi cuối cùng"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_LAST_CALL_TIME_TOOLTIP",
+    "value": "Time of the last call"
+  },
+  {
+    "languageName": "vi",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_TOTAL",
+    "value": "Tổng cộng"
+  },
+  {
+    "languageName": "en",
+    "sourceName": "WebLabel",
+    "key": "PROMOTION_USAGE_TOTAL",
+    "value": "Total"
+  }
+]

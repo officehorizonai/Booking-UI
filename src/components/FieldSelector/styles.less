@@ -1,0 +1,64 @@
+@import "../../styles/variable.less";
+
+.field-selector-card {
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    height: 100%;
+}
+
+.field-selector-card .ant-card-body {
+    padding: 12px;
+    height: 100%;
+
+}
+
+.field-selector-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.field-search-input {
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.field-list-container {
+    flex: 1;
+    overflow-y: auto;
+    border: 1px solid #f0f0f0;
+    border-radius: 4px;
+}
+
+.field-list {
+    height: 100%;
+}
+
+.field-list .ant-list-item {
+    padding: 8px 12px;
+    margin: 0;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.field-list .ant-list-item:last-child {
+    border-bottom: none;
+}
+
+.field-list .ant-list-item:hover {
+    background: @selected-bg-color;
+    border-radius: 4px;
+}
+
+.field-selector-item {
+    border-radius: 4px;
+}
+
+.field-item-content {
+    width: 100%;
+}
+
+.field-display-name {
+    font-size: 14px;
+}

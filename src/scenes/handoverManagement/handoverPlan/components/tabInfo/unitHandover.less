@@ -1,0 +1,32 @@
+.tower-units {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 8px;
+
+    .tower {
+        .tower-title {
+            color: #a47b00;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .floor {
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: 1fr 7fr; // bạn có thể chỉnh số cột ở đây
+
+            .floor-name {
+                font-weight: 500;
+                margin-bottom: 6px;
+                font-size: 14px;
+            }
+
+            .unit-grid {
+                display: grid;
+                grid-template-columns: repeat(7, 1fr); // bạn có thể chỉnh số cột ở đây
+                gap: 8px;
+            }
+        }
+    }
+}

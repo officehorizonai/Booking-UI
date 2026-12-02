@@ -1,0 +1,18 @@
+// Budget History Tab - outer table row background
+.history-outer-row {
+  >td {
+    background-color: #E8F4FC !important;
+  }
+
+  &:hover>td {
+    background-color: #d6ecf8 !important;
+  }
+}
+
+// Budget History Tab - stronger top border to separate consecutive groups
+// in the "changes" sub-table (Nhóm column groups multiple rows via rowSpan).
+.history-group-start-row {
+  >td {
+    border-top: 2px solid #eeeeee !important;
+  }
+}

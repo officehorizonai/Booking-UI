@@ -1,0 +1,94 @@
+trigger:
+  branches:
+    include:
+      - main  # or your branch
+
+pool:
+  name: 'Default'  # Your self-hosted agent pool
+
+variables:
+  buildDir: 'build'
+  iisAppPath: 'D:\\WebApplication\\Sites\\SKLCRM\\UI'  # Update to your IIS path
+
+steps:
+
+# 1. Use Node.js v22
+- task: UseNode@1
+  inputs:
+    version: '22.x'
+
+- task: Cache@2
+  inputs:
+    key: 'yarn | "$(Agent.OS)" | yarn.lock'
+    restoreKeys: |
+      yarn | "$(Agent.OS)"
+    path: $(Pipeline.Workspace)/.yarn-cache
+  displayName: 'Cache Yarn packages'
+
+# 2️⃣ Enable Yarn via Corepack and install dependencies
+- script: |
+    corepack enable
+    corepack prepare yarn@stable --activate
+    yarn --version
+  displayName: 'Enable Corepack and show Yarn version'
+
+# 3️⃣ Cache Yarn dependencies
+- task: Cache@2
+  inputs:
+    key: 'yarn | "$(Agent.OS)" | yarn.lock'
+    restoreKeys: |
+      yarn | "$(Agent.OS)"
+    path: $(Pipeline.Workspace)/.yarn-cache
+  displayName: 'Cache Yarn packages'
+
+# 4️⃣ Install dependencies with frozen lockfile
+- script: |
+    yarn install
+  displayName: 'Install dependencies with Yarn'
+
+# 5️⃣ Build the app (set CI=false, use correct env file)
+- powershell: |
+    $env:CI = "false"
+    yarn build:dev
+  displayName: 'Build the app with env-cmd and CRACO'
+
+# 4. Remove existing files from IIS folder except web.config and configuration.json
+- powershell: |
+    Get-ChildItem "$(iisAppPath)" -Recurse | Where-Object {
+        $_.Name -ne "web.config" -and $_.Name -ne "configuration.json"
+    } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+  displayName: 'Clean IIS deploy folder (exclude config files)'
+
+# Ensure the Yarn cache folder exists
+- powershell: |
+    New-Item -ItemType Directory -Force -Path "$(Pipeline.Workspace)/.yarn-cache"
+  displayName: 'Ensure yarn cache folder exists'
+
+# Cache the Yarn folder
+- task: Cache@2
+  inputs:
+    key: 'yarn | "$(Agent.OS)" | yarn.lock'
+    restoreKeys: |
+      yarn | "$(Agent.OS)"
+    path: $(Pipeline.Workspace)/.yarn-cache
+  displayName: 'Cache Yarn packages'
+  
+
+# 5. Copy build to IIS
+- task: CopyFiles@2
+  inputs:
+    SourceFolder: '$(buildDir)'
+    Contents: '**'
+    TargetFolder: '$(iisAppPath)'
+  displayName: 'Copy build to IIS'
+
+# 6. (Optional) Restart IIS
+- powershell: |
+    Import-Module WebAdministration
+    $siteName = "dev-kpi-ui"  # 🔧 Replace with actual IIS site name
+    if ((Get-Website -Name $siteName).State -eq "Started") {
+      Stop-Website -Name $siteName
+      Start-Sleep -Seconds 2
+    }
+    Start-Website -Name $siteName
+  displayName: 'Restart specific IIS site'

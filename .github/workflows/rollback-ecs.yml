@@ -1,0 +1,290 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_version:
+        description: "Version tag to rollback to (e.g., prod-v105)"
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: ecs-rollback-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  determine_context:
+    name: Determine Context
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      env_name: ${{ steps.set_context.outputs.env_name }}
+    steps:
+      - name: Validate branch
+        run: |
+          BRANCH="${{ github.ref_name }}"
+          if [[ "$BRANCH" != "develop" && "$BRANCH" != "staging" && "$BRANCH" != "production" ]]; then
+            echo "::error::❌ Rollback is only allowed on branches: develop, staging, production. You selected branch: $BRANCH"
+            exit 1
+          fi
+
+      - name: Set context
+        id: set_context
+        run: |
+          BRANCH="${{ github.ref_name }}"
+          if [[ "$BRANCH" == "develop" ]]; then
+            echo "env_name=development" >> "$GITHUB_OUTPUT"
+          elif [[ "$BRANCH" == "staging" ]]; then
+            echo "env_name=staging" >> "$GITHUB_OUTPUT"
+          elif [[ "$BRANCH" == "production" ]]; then
+            echo "env_name=production" >> "$GITHUB_OUTPUT"
+          fi
+
+  verify_authorization:
+    name: Verify Authorization
+    needs: [determine_context]
+    runs-on: ubuntu-24.04-arm
+    environment: ${{ needs.determine_context.outputs.env_name }}
+    steps:
+      - name: Check Approvers
+        if: needs.determine_context.outputs.env_name == 'production'
+        run: |
+          APPROVERS="${{ vars.APPROVERS }}"
+          ACTOR="${{ github.actor }}"
+
+          # Normalize the comma/space separated list into separate lines
+          IS_AUTHORIZED=$(echo "$APPROVERS" | tr ',; ' '\n' | grep -i -x "$ACTOR" || true)
+
+          if [[ -z "$IS_AUTHORIZED" ]]; then
+            echo "::error::🚨 SECURITY ERROR: Account @$ACTOR is not authorized to rollback in the ${{ needs.determine_context.outputs.env_name }}!"
+            echo "Only accounts listed in the APPROVERS variable ($APPROVERS) are allowed to trigger this."
+            exit 1
+          else
+            echo "✅ Account @$ACTOR successfully authenticated."
+          fi
+
+  rollback:
+    name: Rollback - Deploy version tag to ECS
+    needs: [determine_context, verify_authorization]
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      id-token: write
+      contents: read
+    environment: ${{ needs.determine_context.outputs.env_name }}
+    timeout-minutes: 45
+    env:
+      TARGET_VERSION: ${{ github.event.inputs.target_version }}
+      DEPLOY_ENV: ${{ needs.determine_context.outputs.env_name }}
+      TASKDEF_LIMIT: "300"
+    steps:
+      - name: Validate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${TARGET_VERSION}" ]; then
+            echo "Error: target_version is required." >&2
+            exit 1
+          fi
+          echo "Rollback target version tag: ${TARGET_VERSION}"
+
+          if ! [[ "${TASKDEF_LIMIT}" =~ ^[0-9]+$ ]]; then
+            echo "Invalid TASKDEF_LIMIT: ${TASKDEF_LIMIT} (expected integer)" >&2
+            exit 1
+          fi
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN_CD }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Fetch Infrastructure Params from AWS SSM
+        id: ssm
+        shell: bash
+        env:
+          SSM_PREFIX: ${{ vars.SSM_PREFIX }}
+          APP_NAME: ${{ vars.APP_NAME }}
+          ENV_NAME: ${{ needs.determine_context.outputs.env_name }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$SSM_PREFIX" ] || [ -z "$APP_NAME" ]; then
+            echo "Error: SSM_PREFIX and APP_NAME repository variables must be set!" >&2
+            exit 1
+          fi
+
+          get_ssm() {
+            aws ssm get-parameter --name "$1" --with-decryption --query "Parameter.Value" --output text
+          }
+
+          if [ "$ENV_NAME" == "development" ]; then
+            SSM_ENV="dev"
+          elif [ "$ENV_NAME" == "staging" ]; then
+            SSM_ENV="staging"
+          else
+            SSM_ENV="prod"
+          fi
+
+          SSM_BASE="${SSM_PREFIX}/${SSM_ENV}/${APP_NAME}"
+
+          ecr_repo_url="$(get_ssm "${SSM_BASE}/ecr_repository_url")"
+          echo "ecr_repository=${ecr_repo_url#*/}" >> "$GITHUB_OUTPUT"
+
+          echo "cluster=$(get_ssm "${SSM_BASE}/ecs_cluster_name")" >> "$GITHUB_OUTPUT"
+          echo "service=$(get_ssm "${SSM_BASE}/ecs_service_name")" >> "$GITHUB_OUTPUT"
+          echo "container=$(get_ssm "${SSM_BASE}/container_name")" >> "$GITHUB_OUTPUT"
+
+      - name: Verify version tag exists in ECR
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Checking ECR for image tag: ${TARGET_VERSION}"
+          aws ecr describe-images \
+            --repository-name "${{ steps.ssm.outputs.ecr_repository }}" \
+            --image-ids "imageTag=${TARGET_VERSION}" \
+            >/dev/null
+          echo "Image tag '${TARGET_VERSION}' found in ECR."
+
+      - name: Find matching task definition in history
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          TASK_DEF_ARN=$(aws ecs describe-services \
+            --cluster "${{ steps.ssm.outputs.cluster }}" \
+            --services "${{ steps.ssm.outputs.service }}" \
+            --query "services[0].taskDefinition" \
+            --output text)
+
+          td_name="${TASK_DEF_ARN##*/}"
+          family="${td_name%%:*}"
+
+          # Resolve the commit SHA from the ECR image tagged with TARGET_VERSION
+          # so we can match it against task definition history (task defs use commit SHA as image tag)
+          IMAGE_SHA=$(aws ecr describe-images \
+            --repository-name "${{ steps.ssm.outputs.ecr_repository }}" \
+            --image-ids "imageTag=${TARGET_VERSION}" \
+            --query 'imageDetails[0].imageTags' \
+            --output json | jq -r '[.[] | select(test("^[0-9a-f]{7,40}$"))] | first // empty')
+
+          if [ -z "$IMAGE_SHA" ]; then
+            echo "Warning: Could not resolve a commit SHA tag from version '${TARGET_VERSION}'. Will search by version tag directly."
+            SEARCH_TAG="${TARGET_VERSION}"
+          else
+            echo "Resolved commit SHA from ECR image tags: $IMAGE_SHA"
+            SEARCH_TAG="${IMAGE_SHA}"
+          fi
+
+          ARNS_TEXT=$(aws ecs list-task-definitions \
+            --family-prefix "$family" \
+            --sort DESC \
+            --max-items "${TASKDEF_LIMIT}" \
+            --query "taskDefinitionArns" \
+            --output text)
+            
+          read -r -a arns <<< "$ARNS_TEXT"
+
+          found=0
+          found_arn=""
+          for arn in "${arns[@]}"; do
+            img=$(aws ecs describe-task-definition \
+              --task-definition "$arn" \
+              --query "taskDefinition.containerDefinitions[?name=='${{ steps.ssm.outputs.container }}'].image | [0]" \
+              --output text)
+
+            if [[ "$img" != *@* ]]; then
+              tag="${img##*:}"
+              if [[ "${tag,,}" == "${SEARCH_TAG,,}" ]]; then
+                found=1
+                found_arn="$arn"
+                break
+              fi
+            fi
+          done
+
+          if [ "$found" -ne 1 ]; then
+            echo "Refusing rollback: No task definition found matching image tag '${SEARCH_TAG}' in this env's history." >&2
+            exit 1
+          fi
+
+          echo "historical_arn=$found_arn" >> "$GITHUB_OUTPUT"
+          echo "Matched Task Definition ARN: $found_arn"
+
+      - name: Move env tag to rollback version
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Update the mutable environment tag (development/staging/production)
+          # to point at the rollback version image. This matches the tagging scheme
+          # used by docker-build.yml and keeps the repo consistent.
+          # Fetch the raw manifest string WITHOUT jq formatting to preserve exact bytes completely.
+          # Any parsing or formatting (e.g. by jq -r) accidentally changes the 
+          # bytes and results in a different manifest digest.
+          MANIFEST=$(aws ecr batch-get-image \
+            --repository-name "${{ steps.ssm.outputs.ecr_repository }}" \
+            --image-ids "imageTag=${TARGET_VERSION}" \
+            --accepted-media-types \
+              application/vnd.docker.distribution.manifest.v2+json \
+              application/vnd.oci.image.manifest.v1+json \
+            --query 'images[0].imageManifest' \
+            --output text)
+
+          aws ecr put-image \
+            --repository-name "${{ steps.ssm.outputs.ecr_repository }}" \
+            --image-tag "${DEPLOY_ENV}" \
+            --image-manifest "$MANIFEST" \
+            >/dev/null
+
+      - name: Deploy historical task definition
+        shell: bash
+        run: |
+          set -euo pipefail
+          arn="${{ steps.verify.outputs.historical_arn }}"
+          cluster="${{ steps.ssm.outputs.cluster }}"
+          service="${{ steps.ssm.outputs.service }}"
+
+          echo "Rolling back service '$service' in cluster '$cluster' to task definition '$arn'"
+          aws ecs update-service \
+            --cluster "$cluster" \
+            --service "$service" \
+            --task-definition "$arn" \
+            >/dev/null
+            
+          echo "Deployment triggered. Waiting for service to become stable..."
+          aws ecs wait services-stable \
+            --cluster "$cluster" \
+            --services "$service"
+            
+          echo "Rollback successfully completed!"
+
+  notify_success:
+    name: "Notification - Success"
+    uses: ./.github/workflows/_notify.yml
+    needs: [determine_context, rollback]
+    if: success()
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
+    with:
+      env_name: ${{ needs.determine_context.outputs.env_name }}
+      status: "ROLLBACK_SUCCESS"
+      workflow_type: "ROLLBACK"
+      version_tag: ${{ github.event.inputs.target_version }}
+
+  notify_failure:
+    name: "Notification - Failure"
+    uses: ./.github/workflows/_notify.yml
+    needs: [determine_context, rollback]
+    if: failure()
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
+    with:
+      env_name: ${{ needs.determine_context.outputs.env_name }}
+      status: "ROLLBACK_FAILED"
+      workflow_type: "ROLLBACK"
+      version_tag: ${{ github.event.inputs.target_version }}

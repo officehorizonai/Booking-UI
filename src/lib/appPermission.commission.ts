@@ -1,0 +1,55 @@
+export const appPermissionsCommission = {
+  commission: {
+    base: "PagesAdministration.Commission",
+    page: "PagesAdministration.Commission",
+    export: "PagesAdministration.Commission.Export",
+    create: "PagesAdministration.Commission.Create",
+    read: "PagesAdministration.Commission.Read",
+    update: "PagesAdministration.Commission.Update",
+    delete: "PagesAdministration.Commission.Delete",
+    copy: "PagesAdministration.Commission.Copy",
+    isEnd: "PagesAdministration.Commission.IsEnd",
+    approve: "PagesAdministration.Commission.Approve",
+    detail: "PagesAdministration.Commission.Detail",
+    contract: {
+      commit: "PagesAdministration.Commission.Contract.Commit",
+      delete: "PagesAdministration.Commission.Contract.Delete",
+    },
+    schedule: {
+      delete: "PagesAdministration.Commission.Schedule.Delete",
+    },
+    SubbmitApprove: "PagesAdministration.Commission.SubbmitApprove",
+  },
+  commissionRequest: {
+    base: "PagesAdministration.CommissionRequest",
+    page: "PagesAdministration.CommissionRequest",
+    create: "PagesAdministration.CommissionRequest.Create",
+    read: "PagesAdministration.CommissionRequest.Read",
+    update: "PagesAdministration.CommissionRequest.Update",
+    delete: "PagesAdministration.CommissionRequest.Delete",
+    export: "PagesAdministration.CommissionRequest.Export",
+    approve: "PagesAdministration.CommissionRequest.Approve",
+    detail: "PagesAdministration.CommissionRequest.Detail",
+    preview: "PagesAdministration.CommissionRequest.Preview",
+    print: "PagesAdministration.CommissionRequest.Print",
+    changeStatus: "PagesAdministration.CommissionRequest.ChangeStatus",
+    processStatus: "PagesAdministration.CommissionRequest.ProcessStatus",
+    agent: {
+      approve: "PagesAdministration.CommissionRequest.Agent.Approve",
+      reject: "PagesAdministration.CommissionRequest.Agent.Reject",
+    },
+    cdt: {
+      approve: "PagesAdministration.CommissionRequest.CDT.Approve",
+      reject: "PagesAdministration.CommissionRequest.CDT.Reject",
+    },
+    contract: {
+      create: "PagesAdministration.CommissionRequest.Contract.Create",
+      delete: "PagesAdministration.CommissionRequest.Contract.Delete",
+    },
+    detailExport: "PagesAdministration.CommissionRequest.Detail.Export",
+    po: {
+      create: "PagesAdministration.CommissionRequest.PO.Create",
+      resync: "PagesAdministration.CommissionRequest.PO.Resync",
+    },
+  },
+}

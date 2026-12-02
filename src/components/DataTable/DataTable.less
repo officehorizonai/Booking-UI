@@ -1,0 +1,164 @@
+@import "../../styles/variable.less";
+
+.table-header {
+  .title {
+    display: flex;
+    align-items: center;
+
+    >h3 {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.card-table {
+  background-color: #ffffff;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  // box-shadow: 0 2px 8px @box-shadow-color;
+  border: 1px solid @border-color;
+  // height: 100%;
+  max-height: 100%;
+
+  .action-line {
+    padding: 8px;
+  }
+
+  .table-line {
+    flex: 1 1 auto; // Thêm dòng này
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    display: flex; // Thêm dòng này
+    flex-direction: column;
+
+    .ant-table-wrapper,
+    .ant-spin-nested-loading,
+    .ant-spin-container,
+    .ant-table,
+    .ant-table-container {
+      // display: grid;
+      display: flex; // Thêm dòng này
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      flex: 1 1 auto;
+
+      .ant-table-content {
+        height: 100%;
+        overflow: auto !important;
+      }
+    }
+
+    .ant-table-content {
+      // overflow: unset !important;
+
+      .ant-table-thead {
+        border-top: 1px solid @border-color;
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        /* Để tiêu đề không bị trong suốt */
+      }
+    }
+  }
+
+  .custom-table {
+    .ant-table {
+      font-size: 12px !important;
+
+      .ant-table-column-sorter {
+        flex: 0;
+      }
+
+      .ant-table-thead>tr>th {
+        background-color: #f7f7f7;
+        font-weight: 700;
+      }
+
+      .ant-table-thead>tr>th,
+      .ant-table-tbody>tr:not([aria-hidden="true"])>td {
+        padding: 6px !important;
+      }
+
+      .ant-table-thead>tr>th::before {
+        width: 0px !important;
+      }
+    }
+  }
+
+  .ant-table-container {
+    // width: max-content;
+    border-radius: 0 !important;
+    // border-top: 1px solid @border-color;
+  }
+
+  /* Mặc định cho màn hình 1920x1080 ở scale 125% */
+  .ant-table-thead {
+    vertical-align: middle !important;
+    border-bottom: 1px solid #f0f1f3 !important;
+    color: #2c3e50;
+
+    .ant-table-cell {
+      background-color: #ffffff !important;
+      border-right: none !important;
+    }
+  }
+
+  .ant-table-tbody {
+    .ant-table-cell {
+      padding-top: 4px !important;
+      padding-bottom: 4px !important;
+      border-right: 1px solid #f0f0f0b2;
+    }
+
+    .ant-table-expanded-row>.ant-table-cell {
+      padding: 0px !important;
+      padding-bottom: 2px !important;
+    }
+  }
+
+  .link-text-table {
+    display: flex;
+    gap: 6px;
+    color: #2f80ed !important;
+  }
+
+  .color-text {
+    color: #1c2121 !important;
+  }
+
+  .action-column {
+    display: flex;
+    padding-right: 1.5rem;
+
+    .data-area {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .custom-icon-more-action-row {
+      opacity: 0;
+      /* Ẩn mặc định */
+      transition: opacity 0.2s ease-in-out;
+      position: absolute;
+      padding: 2px;
+      right: 4px;
+      font-size: 16px;
+    }
+  }
+
+  .ant-table-row:hover .custom-icon-more-action-row,
+  .action-column:focus-within .custom-icon-more-action-row {
+    opacity: 1 !important;
+    /* Hiện khi hover */
+  }
+}
+
+.datatable-with-overview {
+  flex: 1;
+  min-height: 1px;
+  height: 100%;
+}

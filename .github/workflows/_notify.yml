@@ -1,0 +1,127 @@
+on:
+  workflow_call:
+    inputs:
+      env_name:
+        description: "Environment name"
+        required: true
+        type: string
+      status:
+        description: "Status (READY_TO_DEPLOY, PR_OPENED, SUCCESS, FAILED, CANCELLED, ROLLBACK_SUCCESS, ROLLBACK_FAILED)"
+        required: true
+        type: string
+      workflow_type:
+        description: "Type of workflow (DEPLOY, ROLLBACK)"
+        required: false
+        type: string
+        default: "DEPLOY"
+      version_tag:
+        description: "Version tag (e.g., prod-v105)"
+        required: false
+        type: string
+      pr_url:
+        description: "Pull request URL (used when status is PR_OPENED)"
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  notify:
+    name: Notification
+    runs-on: ubuntu-24.04-arm
+    environment: ${{ inputs.env_name }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/scripts/send-email.sh
+
+      - name: Resolve notification details
+        id: details
+        run: |
+          TYPE="${{ inputs.workflow_type }}"
+          STATUS="${{ inputs.status }}"
+
+          case "$STATUS" in
+            SUCCESS | ROLLBACK_SUCCESS)
+              echo "color=4caf50" >> "$GITHUB_OUTPUT"
+              DISPLAY_STATUS="SUCCESSFUL"
+              ;;
+            FAILED | ROLLBACK_FAILED)
+              echo "color=f44336" >> "$GITHUB_OUTPUT"
+              DISPLAY_STATUS="FAILED"
+              ;;
+            READY_TO_DEPLOY)
+              echo "color=2196f3" >> "$GITHUB_OUTPUT"
+              DISPLAY_STATUS="READY TO DEPLOY"
+              ;;
+            PR_OPENED)
+              echo "color=1976d2" >> "$GITHUB_OUTPUT"
+              DISPLAY_STATUS="NEW MR TO PRODUCTION"
+              ;;
+            CANCELLED)
+              echo "color=9e9e9e" >> "$GITHUB_OUTPUT"
+              DISPLAY_STATUS="CANCELLED/HALTED"
+              ;;
+            *)
+              echo "color=9e9e9e" >> "$GITHUB_OUTPUT"
+              DISPLAY_STATUS="$STATUS"
+              ;;
+          esac
+
+          if [ "$STATUS" == "PR_OPENED" ]; then
+            echo "title=New MR to Production Branch" >> "$GITHUB_OUTPUT"
+          elif [ "$TYPE" == "BUILD" ]; then
+            echo "title=BUILD $DISPLAY_STATUS" >> "$GITHUB_OUTPUT"
+          elif [ "$TYPE" == "ROLLBACK" ] || [[ "$STATUS" == ROLLBACK* ]]; then
+            echo "title=ROLLBACK $DISPLAY_STATUS" >> "$GITHUB_OUTPUT"
+          else
+            echo "title=DEPLOYMENT $DISPLAY_STATUS" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check Teams webhook configuration
+        id: check_teams
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        run: |
+          if [ -n "$TEAMS_WEBHOOK_URL" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Send MS Teams Notification
+        if: steps.check_teams.outputs.enabled == 'true'
+        uses: jdcargile/ms-teams-notification@28e5ca976c053d54e2b852f3f38da312f35a24fc
+        with:
+          github-token: ${{ github.token }}
+          ms-teams-webhook-uri: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          notification-summary: "${{ steps.details.outputs.title }} | Env: ${{ inputs.env_name }}"
+          notification-color: "${{ steps.details.outputs.color }}"
+          timezone: "Asia/Ho_Chi_Minh"
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ inputs.workflow_type == 'BUILD' && vars.AWS_ROLE_ARN_CI || vars.AWS_ROLE_ARN_CD }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Send Email Notification via AWS SES
+        env:
+          SENDER_EMAIL: ${{ vars.MAIL_SENDER_ADDRESS }}
+          RECIPIENT_EMAIL: ${{ vars.MAIL_TO_ADDRESS }}
+          RECIPIENT_EMAIL_ENV: ${{ vars.MAIL_TO_ADDRESS_ENV }}
+          MAIL_APPROVERS: ${{ vars.MAIL_APPROVERS }}
+          ACTUAL_BRANCH_NAME: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref_name }}
+          ACTUAL_COMMIT_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          # Inputs for script
+          STATUS: ${{ inputs.status }}
+          ENV_NAME: ${{ inputs.env_name }}
+          WORKFLOW_TYPE: ${{ inputs.workflow_type }}
+          VERSION_TAG: ${{ inputs.version_tag }}
+          PR_URL: ${{ inputs.pr_url }}
+        run: bash .github/scripts/send-email.sh

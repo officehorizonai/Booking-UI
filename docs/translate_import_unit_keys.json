@@ -1,0 +1,70 @@
+[
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_BTN", "value": "Import từ Excel"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_BTN", "value": "Import from Excel"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_MODAL_TITLE", "value": "Import unit từ Excel"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_MODAL_TITLE", "value": "Import unit from Excel"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_SELECTED_BLOCKS", "value": "Block đang chọn"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_SELECTED_BLOCKS", "value": "Selected blocks"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_NO_BLOCK_SELECTED", "value": "Chưa chọn block, sẽ áp dụng cho toàn bộ block của dự án"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_NO_BLOCK_SELECTED", "value": "No block selected, will apply to all blocks in the project"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_WARNING", "value": "Chỉ các mã unit thuộc các block đang chọn mới được import"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_WARNING", "value": "Only unit codes belonging to the selected blocks will be imported"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_DOWNLOAD_TEMPLATE", "value": "Tải template"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_DOWNLOAD_TEMPLATE", "value": "Download template"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_UPLOAD_HINT", "value": "Kéo thả hoặc chọn file Excel đã điền để import"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_UPLOAD_HINT", "value": "Drag & drop or select the filled Excel file to import"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ROWS_PARSED", "value": "dòng đã đọc được"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ROWS_PARSED", "value": "rows parsed"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_NEXT", "value": "Tiếp theo"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_NEXT", "value": "Next"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_BACK", "value": "Quay lại"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_BACK", "value": "Back"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_CONFIRM", "value": "Xác nhận"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_CONFIRM", "value": "Confirm"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_STATUS", "value": "Trạng thái"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_STATUS", "value": "Status"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_STATUS_VALID", "value": "Hợp lệ"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_STATUS_VALID", "value": "Valid"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_STATUS_ERROR", "value": "Lỗi"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_STATUS_ERROR", "value": "Error"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_NOTE", "value": "Ghi chú lỗi"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_NOTE", "value": "Error note"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_EMPTY_CODE", "value": "Thiếu mã SAP"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_EMPTY_CODE", "value": "Missing SAP code"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_DUPLICATE", "value": "Mã SAP bị trùng trong file import"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_DUPLICATE", "value": "Duplicate SAP code in the import file"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_NOT_IN_BLOCK", "value": "Mã SAP không thuộc các block đang chọn"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_NOT_IN_BLOCK", "value": "SAP code does not belong to the selected blocks"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_EMPTY_FILE", "value": "File không có dữ liệu"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_EMPTY_FILE", "value": "File has no data"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_WRONG_TEMPLATE", "value": "File không đúng định dạng template (thiếu cột Mã SAP/Tên sản phẩm)"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_WRONG_TEMPLATE", "value": "File does not match the template format (missing SAP code/Product name columns)"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_FILE_UNREADABLE", "value": "Không đọc được file"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_FILE_UNREADABLE", "value": "Unable to read the file"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_PARSE_FAILED", "value": "Đọc file thất bại, vui lòng kiểm tra lại file"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_ERROR_PARSE_FAILED", "value": "Failed to parse the file, please check the file again"},
+
+  {"languageName": "vi", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_SUMMARY", "value": "{0} hợp lệ / {1} lỗi / {2} tổng"},
+  {"languageName": "en", "sourceName": "WebLabel", "key": "BUDGET_IMPORT_UNIT_SUMMARY", "value": "{0} valid / {1} errors / {2} total"}
+]

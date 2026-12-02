@@ -1,0 +1,143 @@
+name: CD Pipeline
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["CI Pipeline"]
+    types:
+      - completed
+    branches:
+      - develop
+      - staging
+      - production
+
+concurrency:
+  group: cd-${{ github.event_name == 'workflow_dispatch' && github.ref_name || github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  determine_context:
+    name: Determine Context
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    if: >
+      github.event_name == 'workflow_dispatch' || 
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'workflow_dispatch')
+    outputs:
+      env_name: ${{ steps.set_context.outputs.env_name }}
+      image_sha: ${{ steps.set_context.outputs.image_sha }}
+      run_number: ${{ steps.set_context.outputs.run_number }}
+    steps:
+      - name: Validate branch
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          BRANCH="${{ github.ref_name }}"
+          if [[ "$BRANCH" != "develop" && "$BRANCH" != "staging" && "$BRANCH" != "production" ]]; then
+            echo "::error::❌ Manual CD is only allowed on branches: develop, staging, production. You selected branch: $BRANCH"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+
+      - name: Set context
+        id: set_context
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            BRANCH="${{ github.ref_name }}"
+            echo "image_sha=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            BRANCH="${{ github.event.workflow_run.head_branch }}"
+            echo "image_sha=${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [[ "$BRANCH" == "develop" ]]; then
+            echo "env_name=development" >> "$GITHUB_OUTPUT"
+            PREFIX="dev"
+          elif [[ "$BRANCH" == "staging" ]]; then
+            echo "env_name=staging" >> "$GITHUB_OUTPUT"
+            PREFIX="stg"
+          elif [[ "$BRANCH" == "production" ]]; then
+            echo "env_name=production" >> "$GITHUB_OUTPUT"
+            PREFIX="prod"
+          fi
+
+          LATEST_TAG=$(git tag -l "${PREFIX}-v*" | sort -V | tail -n 1)
+
+          if [ -z "$LATEST_TAG" ]; then
+            NEW_NUM="01"
+          else
+            NUM=$(echo "$LATEST_TAG" | sed "s/${PREFIX}-v//")
+            NEW_NUM=$(printf "%02d" $((10#$NUM + 1)))
+          fi
+
+          echo "run_number=$NEW_NUM" >> "$GITHUB_OUTPUT"
+  verify_authorization:
+    name: Verify Authorization
+    needs: [determine_context]
+    runs-on: ubuntu-24.04-arm
+    environment: ${{ needs.determine_context.outputs.env_name }}
+    steps:
+      - name: Check Approvers
+        if: github.event_name == 'workflow_dispatch' && needs.determine_context.outputs.env_name == 'production'
+        run: |
+          APPROVERS="${{ vars.APPROVERS }}"
+          ACTOR="${{ github.actor }}"
+
+          # Normalize the comma/space separated list into separate lines
+          IS_AUTHORIZED=$(echo "$APPROVERS" | tr ',; ' '\n' | grep -i -x "$ACTOR" || true)
+
+          if [[ -z "$IS_AUTHORIZED" ]]; then
+            echo "::error::🚨 SECURITY ERROR: Account @$ACTOR is not authorized to manually deploy to ${{ needs.determine_context.outputs.env_name }}!"
+            echo "Only accounts listed in the APPROVERS variable ($APPROVERS) are allowed to trigger this."
+            exit 1
+          else
+            echo "✅ Account @$ACTOR successfully authenticated."
+          fi
+
+  deploy_development:
+    name: Deploy Development
+    uses: ./.github/workflows/_deploy-pipeline.yml
+    needs: [determine_context, verify_authorization]
+    if: needs.determine_context.outputs.env_name == 'development'
+    permissions:
+      id-token: write
+      contents: write
+    secrets: inherit
+    with:
+      deploy_env: development
+      image_sha: ${{ needs.determine_context.outputs.image_sha }}
+      image_version: dev-v${{ needs.determine_context.outputs.run_number }}
+
+  deploy_staging:
+    name: Deploy Staging
+    uses: ./.github/workflows/_deploy-pipeline.yml
+    needs: [determine_context, verify_authorization]
+    if: needs.determine_context.outputs.env_name == 'staging'
+    permissions:
+      id-token: write
+      contents: write
+    secrets: inherit
+    with:
+      deploy_env: staging
+      image_sha: ${{ needs.determine_context.outputs.image_sha }}
+      image_version: stg-v${{ needs.determine_context.outputs.run_number }}
+
+  deploy_production:
+    name: Deploy Production
+    uses: ./.github/workflows/_deploy-pipeline.yml
+    needs: [determine_context, verify_authorization]
+    if: needs.determine_context.outputs.env_name == 'production'
+    permissions:
+      id-token: write
+      contents: write
+    secrets: inherit
+    with:
+      deploy_env: production
+      image_sha: ${{ needs.determine_context.outputs.image_sha }}
+      image_version: prod-v${{ needs.determine_context.outputs.run_number }}

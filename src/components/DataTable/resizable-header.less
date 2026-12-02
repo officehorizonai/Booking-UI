@@ -1,0 +1,140 @@
+.react-resizable {
+  position: relative;
+  background-clip: padding-box;
+}
+
+.react-resizable-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 4;
+  touch-action: none;
+  user-select: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 25%;
+    bottom: 25%;
+    right: 1px;
+    width: 2px;
+    border-radius: 1px;
+    background: #dbdbdb82;
+    transition: background ease-in 0.1s;
+  }
+
+  &:hover::after {
+    background: #4885fe;
+  }
+
+  &.is-dragging::after {
+    top: 0;
+    bottom: 0;
+    background: #4885fe;
+    box-shadow: 0 0 0 1px rgba(72, 133, 254, 0.25);
+  }
+}
+
+/* Table đang bật chức năng kéo giãn cột */
+.resizable-table {
+  .ant-table-thead>tr>th {
+    position: relative;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ant-table-tbody>tr>td {
+    overflow: hidden;
+  }
+
+  /* Cột fixed right không cho kéo -> ẩn tay kéo nếu có */
+  .ant-table-cell-fix-right .react-resizable-handle {
+    display: none;
+  }
+
+  /*
+   * Đổ bóng cột fixed right.
+   *
+   * antd gắn class `ant-table-ping-right` lên .ant-table khi bảng đang cuộn ngang
+   * và CHƯA chạm mép phải — tức đúng lúc cột fixed đang đè lên nội dung phía sau.
+   * Bóng mặc định của antd quá nhạt (alpha 0.06) nên gần như không thấy; ở đây
+   * đậm hơn và thêm một vạch ngăn mảnh cho rõ ranh giới.
+   */
+  /* Vạch ngăn luôn tồn tại nhưng trong suốt -> bật/tắt bóng không làm xê dịch 1px */
+  .ant-table-cell-fix-right-first,
+  .ant-table-cell-fix-right-last {
+    border-left: 1px solid transparent !important;
+    transition: border-color 0.2s ease;
+  }
+
+  .ant-table-cell-fix-right-first::after,
+  .ant-table-cell-fix-right-last::after {
+    width: 24px;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .ant-table-ping-right {
+
+    // .ant-table-cell-fix-right-first::after,
+    // .ant-table-cell-fix-right-last::after {
+    //   box-shadow: inset -14px 0 12px -10px rgba(0, 0, 0, 0.707) !important;
+    // }
+
+    .ant-table-cell-fix-right-first,
+    .ant-table-cell-fix-right-last {
+      border-left-color: rgba(0, 0, 0, 0.08) !important;
+    }
+  }
+
+  /*
+   * Ô tự co giãn theo nội dung.
+   * `min-width: max-content` để nội dung không bị bóp / xuống dòng, NHƯNG vẫn
+   * cho phép nó giãn đầy ô -> giữ nguyên căn lề của scene (justifyContent,
+   * text-align, align của column...).
+   */
+  .auto-width-cell {
+    overflow: hidden;
+    white-space: nowrap;
+
+    >* {
+      min-width: max-content;
+      max-width: none;
+    }
+
+    .ant-space {
+      flex-wrap: nowrap !important;
+    }
+
+    .ant-btn {
+      flex: 0 0 auto;
+    }
+  }
+
+  /* Cột đệm: hoàn toàn vô hình, chỉ để hứng khoảng trống thừa */
+  .resizable-filler-cell {
+    padding: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+
+    &::before,
+    &::after {
+      display: none !important;
+      width: 0 !important;
+    }
+  }
+}
+
+/*
+ * Chế độ đo (bật/tắt ngay trong useLayoutEffect, không bao giờ tới lượt paint).
+ * Ép nội dung về đúng bề rộng tự nhiên để đọc được kích thước thật, tránh việc
+ * đo nhầm bề rộng ô đã bị trình duyệt kéo giãn (min-width:100% của rc-table)
+ * khiến cột phình dần sau mỗi lần đo.
+ */
+.measuring-auto-width .auto-width-cell>* {
+  width: max-content !important;
+  min-width: max-content !important;
+}

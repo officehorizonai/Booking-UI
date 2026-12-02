@@ -1,0 +1,462 @@
+ .dashboard-progress-card {
+   border-radius: 12px;
+   background: #ffffff;
+   box-shadow: 0px 2px 12px rgba(0, 0, 0, 0.06);
+   border: 1px solid rgba(149, 39, 45, 0.08);
+   margin-bottom: 16px;
+
+   .progress-header {
+     display: flex;
+     justify-content: space-between;
+     align-items: center;
+     margin-bottom: 12px;
+
+     .progress-title {
+       font-size: 14px;
+       font-weight: 600;
+       color: #333333;
+     }
+
+     .progress-percentage {
+       font-size: 16px;
+       font-weight: 800;
+     }
+   }
+
+   .progress-info {
+     margin-top: 10px;
+     font-size: 12.5px;
+     color: #666666;
+     display: flex;
+     justify-content: space-between;
+   }
+ }
+
+ .dashboard-section-title {
+   font-size: 16px;
+   font-weight: 700;
+   color: #333333;
+   margin-top: 8px;
+   margin-bottom: 12px;
+   display: flex;
+   align-items: center;
+   gap: 8px;
+ }
+
+ .budget-type-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+   gap: 16px;
+   margin-bottom: 16px;
+
+   .budget-type-card {
+     border-radius: 12px;
+     box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.04);
+     border: 1px solid rgba(149, 39, 45, 0.08);
+     background: #ffffff;
+     transition: all 0.3s ease;
+
+     &:hover {
+       transform: translateY(-2px);
+       box-shadow: 0px 4px 16px rgba(149, 39, 45, 0.12);
+     }
+
+     .card-header {
+       display: flex;
+       justify-content: space-between;
+       align-items: center;
+       padding-bottom: 10px;
+       border-bottom: 1px solid #f0f0f0;
+       margin-bottom: 12px;
+
+       .fund-name {
+         font-weight: 700;
+         font-size: 14px;
+         color: #1a1a1a;
+       }
+
+       .fund-tag {
+         font-size: 10px;
+         font-weight: 600;
+         text-transform: uppercase;
+         letter-spacing: 0.5px;
+       }
+     }
+
+     .fund-stat-row {
+       display: flex;
+       justify-content: space-between;
+       margin-bottom: 8px;
+       font-size: 12px;
+
+       .label {
+         color: #666666;
+       }
+
+       .value {
+         font-weight: 600;
+         color: #333333;
+       }
+
+       &.highlighted {
+         margin-top: 10px;
+         padding-top: 10px;
+         border-top: 1px dashed #f0f0f0;
+         font-size: 13px;
+
+         .value {
+           font-weight: 700;
+           color: #8c111c;
+         }
+       }
+     }
+
+     .fund-progress {
+       margin-top: 12px;
+     }
+   }
+ }
+
+ .wbs-search-container {
+   background: #ffffff;
+   border-radius: 12px;
+   border: 1px solid rgba(149, 39, 45, 0.08);
+   padding: 16px;
+   box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.04);
+   margin-bottom: 16px;
+
+   .wbs-details-box {
+     margin-top: 16px;
+     padding: 16px;
+     background: #fafafa;
+     border-radius: 8px;
+     border: 1px solid #f0f0f0;
+
+     .wbs-title {
+       font-size: 15px;
+       font-weight: 700;
+       color: #333333;
+       margin-bottom: 12px;
+     }
+   }
+ }
+
+ .township-balance-card {
+   border-radius: 12px;
+   border: 1px solid #ebebeb;
+   box-shadow: 0px 2px 16px #0000000f, 0px 1px 4px #00000008;
+   margin-bottom: 16px;
+
+   :global(.ant-card-body) {
+     padding: 16px 24px;
+   }
+
+   .ant-card-body {
+     padding: 16px 24px;
+   }
+
+   .card-header {
+     display: flex;
+     justify-content: space-between;
+     align-items: flex-start;
+     margin-bottom: 20px;
+
+     .header-title-wrapper {
+       .header-title {
+         font-size: 16px;
+         font-weight: 700;
+         margin: 0;
+         color: #1a1a1a;
+       }
+
+       .header-subtitle {
+         font-size: 13px;
+         color: #888;
+         margin-top: 2px;
+       }
+     }
+
+     .header-tag {
+       border-radius: 12px;
+       padding: 2px 10px;
+       font-weight: 600;
+     }
+   }
+
+   .progress-wrapper {
+     position: relative;
+     margin-bottom: 24px;
+
+     .labels-row {
+       position: relative;
+       height: 20px;
+       margin-bottom: 6px;
+
+       .label-item {
+         position: absolute;
+         font-size: 11px;
+         color: #aaa;
+         transform: translateX(-50%);
+
+         &.start {
+           left: 0%;
+           transform: translateX(0%);
+         }
+
+         &.end {
+           right: 0%;
+           transform: translateX(0%);
+         }
+
+         &.value {
+           font-weight: bold;
+           color: #1a1a1a;
+           background: #ffffff;
+           padding: 0 8px;
+           border-radius: 8px;
+           box-shadow: 0px 0px 10px 0px #00000026;
+
+           &::after {
+             content: '';
+             position: absolute;
+             top: 100%;
+             left: 50%;
+             transform: translateX(-50%);
+             width: 0;
+             height: 0;
+             border-left: 5px solid transparent;
+             border-right: 5px solid transparent;
+             border-top: 5px solid #ffffff;
+           }
+         }
+
+         &.warning {
+           color: #d97706;
+           font-weight: 600;
+         }
+
+         &.critical {
+           color: #B45309;
+           font-weight: 600;
+         }
+       }
+     }
+
+     .progress-track {
+       position: relative;
+       height: 10px;
+       background-color: #f3f4f6;
+       border-radius: 5px;
+
+       .progress-fill {
+         height: 100%;
+         border-radius: 5px;
+         transition: width 0.3s ease;
+       }
+
+       .tick-mark {
+         position: absolute;
+         top: -1px;
+         width: 4px;
+         height: 12px;
+         background-color: #B45309;
+         z-index: 1;
+         transform: translateX(-50%);
+       }
+     }
+   }
+
+   .legend-row {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 24px;
+     font-size: 13px;
+
+     .legend-item {
+       display: flex;
+       align-items: center;
+       gap: 6px;
+
+       .legend-bullet {
+         font-size: 14px;
+       }
+
+       .legend-text {
+         color: #4b5563;
+       }
+     }
+   }
+ }
+
+ // ==================== BUDGET REPORT TAB ====================
+
+ .budget-dashboard-tabs {
+   >.ant-tabs-nav {
+     margin-bottom: 16px;
+   }
+ }
+
+ .budget-report-tab {
+   .budget-report-filter {
+     height: auto !important;
+     min-height: 60px;
+
+     .phase-township-selector-content {
+       flex-wrap: wrap;
+       gap: 12px;
+     }
+
+     .budget-report-filter-fields {
+       display: flex;
+       align-items: center;
+       flex-wrap: wrap;
+       gap: 8px 12px;
+
+       .township-label {
+         margin-right: 0;
+       }
+     }
+   }
+
+   .budget-report-card {
+     border-radius: 12px;
+     border: 1px solid #ebebeb;
+     box-shadow: 0px 2px 16px #0000000f, 0px 1px 4px #00000008;
+     margin-bottom: 16px;
+
+     >.ant-card-body {
+       padding: 16px 20px 20px;
+     }
+
+     .budget-report-card-header {
+       display: flex;
+       justify-content: space-between;
+       align-items: flex-end;
+       gap: 12px;
+       margin-bottom: 12px;
+
+       .budget-report-card-title {
+         font-size: 16px;
+         font-weight: 700;
+         color: #1a1a1a;
+       }
+
+       .budget-report-card-subtitle {
+         font-size: 13px;
+         color: #888;
+         margin-top: 2px;
+       }
+
+       .budget-report-unit {
+         font-size: 12px;
+         font-style: italic;
+         color: #888;
+         white-space: nowrap;
+       }
+     }
+   }
+
+   .budget-report-table {
+     .ant-table-thead>tr>th {
+       background: #8c111c;
+       color: #ffffff;
+       font-size: 11.5px;
+       font-weight: 600;
+       text-align: center;
+       vertical-align: middle;
+       line-height: 1.35;
+       border-color: rgba(255, 255, 255, 0.18) !important;
+
+       &::before {
+         display: none;
+       }
+     }
+
+     .report-col-group {
+       display: inline-flex;
+       align-items: center;
+       justify-content: center;
+       gap: 6px;
+       text-transform: uppercase;
+       letter-spacing: 0.2px;
+     }
+
+     .report-col-tip {
+       color: rgba(255, 255, 255, 0.75);
+       font-size: 12px;
+       cursor: help;
+     }
+
+     .report-col-title {
+       display: flex;
+       flex-direction: column;
+       align-items: center;
+       gap: 4px;
+     }
+
+     .report-col-code {
+       display: inline-block;
+       padding: 0 6px;
+       border-radius: 8px;
+       background: rgba(255, 255, 255, 0.18);
+       font-size: 10.5px;
+       font-weight: 700;
+       white-space: nowrap;
+     }
+
+     .ant-table-tbody>tr>td,
+     .ant-table-summary>tr>td {
+       font-size: 12.5px;
+       font-variant-numeric: tabular-nums;
+       white-space: nowrap;
+     }
+
+     .report-name {
+       white-space: normal;
+     }
+
+     tr.report-row-policy>td {
+       background: #fdf0ea;
+       font-weight: 700;
+       color: #7a0e17;
+     }
+
+     tr.report-row-source>td {
+       background: #fafafa;
+       font-weight: 600;
+     }
+
+     tr.report-row-policy:hover>td,
+     tr.report-row-source:hover>td {
+       background: #f6e9e9 !important;
+     }
+
+     .ant-table-summary {
+       tr.report-row-grandTotal>td {
+         background: #8c111c !important;
+         color: #ffffff;
+         font-weight: 700;
+
+         .report-value-over,
+         .report-value-saving {
+           color: #ffffff;
+         }
+       }
+
+       tr.report-row-sourceTotal>td {
+         background: #fdf5f5 !important;
+         font-weight: 600;
+       }
+     }
+
+     .report-value-saving {
+       color: #059669;
+       font-weight: 600;
+     }
+
+     .report-value-over {
+       color: #dc2626;
+       font-weight: 600;
+     }
+   }
+ }

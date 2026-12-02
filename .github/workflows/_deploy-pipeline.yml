@@ -1,0 +1,273 @@
+on:
+  workflow_call:
+    inputs:
+      deploy_env:
+        description: "Environment to deploy to (development, staging, production)"
+        required: true
+        type: string
+      image_sha:
+        description: "Commit SHA"
+        required: true
+        type: string
+      image_version:
+        description: "Version tag (e.g., prod-v105)"
+        required: false
+        type: string
+
+permissions: {}
+
+jobs:
+  # 1. Main deployment job
+  deploy_ecs:
+    permissions:
+      id-token: write
+      contents: write
+    name: "Deploy [${{ inputs.deploy_env }}]"
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    environment: ${{ inputs.deploy_env }}
+    outputs:
+      started: ${{ steps.started.outputs.started }}
+
+    steps:
+      - name: Mark deployment started
+        id: started
+        run: echo "started=true" >> "$GITHUB_OUTPUT"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN_CD }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@376925c9d111252e87ae59691e5a442dd100ef6a
+
+      - name: Fetch Infrastructure Params from AWS SSM
+        id: ssm
+        shell: bash
+        env:
+          SSM_PREFIX: ${{ vars.SSM_PREFIX }}
+          APP_NAME: ${{ vars.APP_NAME }}
+          ENV_NAME: ${{ inputs.deploy_env }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$SSM_PREFIX" ] || [ -z "$APP_NAME" ]; then
+            echo "Error: SSM_PREFIX and APP_NAME repository variables must be set!" >&2
+            exit 1
+          fi
+
+          get_ssm() {
+            aws ssm get-parameter --name "$1" --with-decryption --query "Parameter.Value" --output text
+          }
+
+          # Resolve environment part for SSM path
+          if [ "$ENV_NAME" == "development" ]; then
+            SSM_ENV="dev"
+          elif [ "$ENV_NAME" == "staging" ]; then
+            SSM_ENV="staging"
+          else
+            SSM_ENV="prod"
+          fi
+
+          SSM_BASE="${SSM_PREFIX}/${SSM_ENV}/${APP_NAME}"
+          echo "Fetching from SSM path: ${SSM_BASE}"
+
+          ecr_repo_url="$(get_ssm "${SSM_BASE}/ecr_repository_url")"
+          echo "ecr_repository=${ecr_repo_url#*/}" >> "$GITHUB_OUTPUT"
+
+          echo "cluster=$(get_ssm "${SSM_BASE}/ecs_cluster_name")" >> "$GITHUB_OUTPUT"
+          echo "service=$(get_ssm "${SSM_BASE}/ecs_service_name")" >> "$GITHUB_OUTPUT"
+          echo "container=$(get_ssm "${SSM_BASE}/container_name")" >> "$GITHUB_OUTPUT"
+
+      - name: Promote image via ECR manifest copy
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          set -euo pipefail
+
+          echo "Checking promotion: ${{ inputs.image_sha }} -> ${{ inputs.deploy_env }}"
+
+          # 1. Get Source Image Digest and Manifest
+          # Using --output json to get multiple fields comfortably
+          SOURCE_DATA=$(aws ecr batch-get-image \
+            --repository-name "${{ steps.ssm.outputs.ecr_repository }}" \
+            --image-ids imageTag="${{ inputs.image_sha }}" \
+            --accepted-media-types \
+              application/vnd.docker.distribution.manifest.v2+json \
+              application/vnd.oci.image.manifest.v1+json \
+            --query 'images[0].{digest:imageId.imageDigest,manifest:imageManifest}' \
+            --output json)
+
+          SOURCE_DIGEST=$(echo "$SOURCE_DATA" | jq -r '.digest')
+          MANIFEST=$(echo "$SOURCE_DATA" | jq -r '.manifest')
+
+          if [ "$SOURCE_DIGEST" == "null" ] || [ -z "$SOURCE_DIGEST" ]; then
+            echo "Error: Could not find source image with tag ${{ inputs.image_sha }}" >&2
+            exit 1
+          fi
+
+          # 2. Get Current Target Tag Digest
+          CURRENT_TARGET_DIGEST=$(aws ecr batch-get-image \
+            --repository-name "${{ steps.ssm.outputs.ecr_repository }}" \
+            --image-ids imageTag="${{ inputs.deploy_env }}" \
+            --query 'images[0].imageId.imageDigest' \
+            --output text 2>/dev/null || echo "None")
+
+          # 3. Compare and Promote if necessary
+          if [ "$SOURCE_DIGEST" == "$CURRENT_TARGET_DIGEST" ]; then
+            echo "Image ${{ inputs.image_sha }} (Digest: $SOURCE_DIGEST) is already tagged as '${{ inputs.deploy_env }}'. Skipping redundant promotion."
+          else
+            echo "Promoting image (Digest: $SOURCE_DIGEST) to tag '${{ inputs.deploy_env }}'..."
+            aws ecr put-image \
+              --repository-name "${{ steps.ssm.outputs.ecr_repository }}" \
+              --image-tag "${{ inputs.deploy_env }}" \
+              --image-manifest "$MANIFEST" \
+              >/dev/null
+            echo "Successfully promoted tag '${{ inputs.deploy_env }}'"
+          fi
+
+          # 4. Tag image with version tag (e.g., dev-v42, stg-v42, prod-v42)
+          if [ -n "${{ inputs.image_version }}" ]; then
+            echo "Adding version tag '${{ inputs.image_version }}'..."
+
+            CURRENT_VERSION_DIGEST=$(aws ecr batch-get-image \
+              --repository-name "${{ steps.ssm.outputs.ecr_repository }}" \
+              --image-ids imageTag="${{ inputs.image_version }}" \
+              --query 'images[0].imageId.imageDigest' \
+              --output text 2>/dev/null || echo "None")
+
+            if [ "$SOURCE_DIGEST" == "$CURRENT_VERSION_DIGEST" ]; then
+              echo "Image is already tagged as '${{ inputs.image_version }}'. Skipping redundant tagging."
+            else
+              aws ecr put-image \
+                --repository-name "${{ steps.ssm.outputs.ecr_repository }}" \
+                --image-tag "${{ inputs.image_version }}" \
+                --image-manifest "$MANIFEST" \
+                >/dev/null
+              echo "✅ Successfully tagged ECR image as '${{ inputs.image_version }}'"
+            fi
+          fi
+
+      - name: Fetch current task definition
+        run: |
+          TASK_DEF_ARN=$(aws ecs describe-services --cluster ${{ steps.ssm.outputs.cluster }} --services ${{ steps.ssm.outputs.service }} --query "services[0].taskDefinition" --output text)
+          echo "Service hiện trỏ task definition: $TASK_DEF_ARN"
+          FAMILY="${TASK_DEF_ARN##*/}"; FAMILY="${FAMILY%%:*}"
+
+          # Guard: nếu revision service đang trỏ đã INACTIVE (vd Terraform vừa apply -> deregister
+          # revision cũ + tạo revision mới nhưng KHÔNG đổi con trỏ service vì ignore_task_definition_changes),
+          # thì SOI LÊN TRÊN tìm revision do TERRAFORM đăng ký (registeredBy chứa "Terraform") và dùng nó
+          # làm base -> lấy đúng bộ secrets/env mong muốn (đã bỏ secret bị xóa). registeredBy là dấu hiệu
+          # tin cậy để phân biệt bản Terraform với bản CI. Không tìm thấy -> giữ nguyên bản hiện tại (hành vi cũ).
+          # (Match dựa vào tên role Terraform có chữ "Terraform" — đổi pattern nếu role đổi tên.)
+          STATUS=$(aws ecs describe-task-definition --task-definition "$TASK_DEF_ARN" --query 'taskDefinition.status' --output text)
+          if [ "$STATUS" != "ACTIVE" ]; then
+            echo "::warning::Revision đang trỏ ($TASK_DEF_ARN) status=$STATUS -> tìm revision do Terraform đăng ký, mới hơn"
+            CUR_REV="${TASK_DEF_ARN##*:}"
+            TF_ARN=""; TF_BY=""
+            # Duyệt revision ACTIVE (mới->cũ); lấy bản MỚI NHẤT có số > current và registeredBy là Terraform
+            for arn in $(aws ecs list-task-definitions --family-prefix "$FAMILY" --status ACTIVE --sort DESC --query 'taskDefinitionArns' --output text); do
+              rev="${arn##*:}"
+              [ "$((rev))" -gt "$((CUR_REV))" ] || continue
+              by=$(aws ecs describe-task-definition --task-definition "$arn" --query 'taskDefinition.registeredBy' --output text 2>/dev/null || echo "")
+              case "$by" in
+                *Terraform*|*terraform*) TF_ARN="$arn"; TF_BY="$by"; break ;;
+              esac
+            done
+            if [ -n "$TF_ARN" ]; then
+              echo "Dùng revision do Terraform đăng ký: $TF_ARN (registeredBy=$TF_BY)"
+              TASK_DEF_ARN="$TF_ARN"
+            else
+              echo "::warning::Không thấy revision Terraform nào > $CUR_REV -> giữ nguyên bản hiện tại: $TASK_DEF_ARN"
+            fi
+          fi
+
+          # Tags are per-revision; describe omits them unless --include TAGS.
+          # Prefer the current revision's tags; if it has none (older CI revisions dropped them),
+          # fall back to revision :1 (the Terraform baseline that still carries the tags).
+          aws ecs describe-task-definition --task-definition "$TASK_DEF_ARN" --include TAGS > raw-task-def.json
+          TAGS=$(jq -c '.tags // []' raw-task-def.json)
+          if [ "$TAGS" = "[]" ]; then
+            echo "Current task def has no tags; falling back to ${FAMILY}:1"
+            TAGS=$(aws ecs describe-task-definition --task-definition "${FAMILY}:1" --include TAGS --query 'tags' --output json 2>/dev/null || echo '[]')
+          fi
+          jq --argjson tags "$TAGS" '.taskDefinition + {tags: $tags}' raw-task-def.json > task-def.json
+
+      - name: Render task definition with new image
+        id: task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@77954e213ba1f9f9cb016b86a1d4f6fcdea0d57e
+        with:
+          task-definition: task-def.json
+          container-name: ${{ steps.ssm.outputs.container }}
+          image: ${{ steps.login-ecr.outputs.registry }}/${{ steps.ssm.outputs.ecr_repository }}:${{ inputs.image_sha }}
+
+      - name: Deploy updated task definition
+        uses: aws-actions/amazon-ecs-deploy-task-definition@fc8fc60f3a60ffd500fcb13b209c59d221ac8c8c
+        with:
+          task-definition: ${{ steps.task-def.outputs.task-definition }}
+          service: ${{ steps.ssm.outputs.service }}
+          cluster: ${{ steps.ssm.outputs.cluster }}
+          wait-for-service-stability: true
+
+      - name: Create Git Tag
+        if: inputs.image_version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Creating tag ${{ inputs.image_version }} at ${{ inputs.image_sha }}"
+          gh api repos/${{ github.repository }}/git/refs \
+            -f ref="refs/tags/${{ inputs.image_version }}" \
+            -f sha="${{ inputs.image_sha }}" || {
+              echo "Tag might already exist or API error occurred."
+            }
+
+  # 2. Notify success/failure
+  notify_success:
+    name: "Notification - Success"
+    uses: ./.github/workflows/_notify.yml
+    needs: [deploy_ecs]
+    if: success()
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
+    with:
+      env_name: ${{ inputs.deploy_env }}
+      status: "SUCCESS"
+      workflow_type: "DEPLOY"
+      version_tag: ${{ inputs.image_version }}
+
+  notify_failure:
+    name: "Notification - Failure"
+    uses: ./.github/workflows/_notify.yml
+    needs: [deploy_ecs]
+    # Only notify FAILED if the deploy job actually started (avoid misclassifying an approval rejection).
+    if: failure() && needs.deploy_ecs.outputs.started == 'true'
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
+    with:
+      env_name: ${{ inputs.deploy_env }}
+      status: "FAILED"
+      workflow_type: "DEPLOY"
+      version_tag: ${{ inputs.image_version }}
+
+  notify_cancelled:
+    name: "Notification - Cancelled"
+    uses: ./.github/workflows/_notify.yml
+    needs: [deploy_ecs]
+    # Covers manual cancellation OR environment rejection (which may surface as failure but with no steps executed).
+    if: always() && (needs.deploy_ecs.result == 'cancelled' || (needs.deploy_ecs.result == 'failure' && needs.deploy_ecs.outputs.started != 'true'))
+    permissions:
+      contents: read
+      id-token: write
+    secrets: inherit
+    with:
+      env_name: ${{ inputs.deploy_env }}
+      status: "CANCELLED"
+      workflow_type: "DEPLOY"
+      version_tag: ${{ inputs.image_version }}

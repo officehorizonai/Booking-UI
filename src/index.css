@@ -1,0 +1,56 @@
+body {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-family: 'Inter', sans-serif !important;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  line-height: 1.5715;
+  background-color: #fff;
+  font-variant: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+.cke_dialog_tab[title='Upload'],
+.cke_dialog_tab[title='Link'] {
+  display: none !important;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+html {
+  overflow: hidden;
+}
+
+#root {
+  height: 100vh !important;
+  height: 100dvh !important;
+  /* Override cho trình duyệt hỗ trợ */
+  overflow: hidden;
+}
+
+/* Fallback an toàn cho mobile */
+@media (max-width: 768px) {
+  #root {
+    height: 100dvh !important;
+  }
+
+  /* Fallback cho trình duyệt cũ */
+  @supports not (height: 100dvh) {
+    #root {
+      height: calc(100vh - env(keyboard-inset-height, 0px)) !important;
+    }
+  }
+}
+
+iframe#webpack-dev-server-client-overlay {
+  display: none !important
+}
+
+/* Right align text in Ant Design Input components */
+.ant-input.text-right {
+  text-align: right !important;
+}
